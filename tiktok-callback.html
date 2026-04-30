@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>TikTok Connection Redirect</title>
+    <link rel="stylesheet" href="./styles.css">
+  </head>
+  <body>
+    <main class="document">
+      <a class="back" href="./index.html">Shorts Crossposter</a>
+      <h1>TikTok Connection</h1>
+      <p>
+        Sending the TikTok authorization result back to your local Shorts Crossposter app.
+      </p>
+      <p>
+        If nothing happens, open the local callback link below while your local app server is running.
+      </p>
+      <p><a id="localCallback" href="http://127.0.0.1:4173/">Open local callback</a></p>
+    </main>
+    <script>
+      const target = new URL("http://127.0.0.1:4173/auth/tiktok/callback");
+      target.search = window.location.search;
+      document.querySelector("#localCallback").href = target.toString();
+      window.location.replace(target.toString());
+    </script>
+  </body>
+</html>
