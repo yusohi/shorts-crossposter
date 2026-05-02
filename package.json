@@ -1,0 +1,16 @@
+{
+  "name": "shorts-crossposter",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "CLI for preparing and publishing short-form videos to YouTube Shorts, Instagram Reels, and TikTok.",
+  "scripts": {
+    "start": "node src/cli.js",
+    "web": "node src/server.js",
+    "dry-run": "node src/cli.js publish examples/post.sample.json --dry-run",
+    "check": "node src/cli.js validate examples/post.sample.json"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

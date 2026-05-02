@@ -1,0 +1,16 @@
+.DS_Store
+node_modules/
+npm-debug.log*
+
+# Local secrets
+.env
+.env.*
+!.env.example
+
+# OAuth tokens and user-uploaded videos stay local.
+tokens/
+uploads/
+
+# Temporary/public tunnel binaries and caches
+.cache/
+bin/cloudflared
