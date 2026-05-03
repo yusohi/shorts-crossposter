@@ -32,7 +32,7 @@ let lastAnalysis = null;
 let previousTitles = [];
 let activeProgressTimer = null;
 
-const LOCAL_APP_ORIGIN = "http://localhost:4173";
+const APP_ORIGIN = window.location.origin;
 
 function syncBackgroundScroll() {
   if (!backgroundScene) return;
@@ -51,9 +51,9 @@ if ("serviceWorker" in navigator) {
 }
 
 function normalizeConnectLinks() {
-  youtubeConnect.href = `${LOCAL_APP_ORIGIN}/auth/youtube/start`;
-  instagramConnect.href = `${LOCAL_APP_ORIGIN}/auth/instagram/start`;
-  tiktokConnect.href = `${LOCAL_APP_ORIGIN}/auth/tiktok/start`;
+  youtubeConnect.href = `${APP_ORIGIN}/auth/youtube/start`;
+  instagramConnect.href = `${APP_ORIGIN}/auth/instagram/start`;
+  tiktokConnect.href = `${APP_ORIGIN}/auth/tiktok/start`;
 }
 
 function getPlatforms() {
