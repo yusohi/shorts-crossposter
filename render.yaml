@@ -2,6 +2,7 @@ services:
   - type: web
     name: shorts-crossposter-studio
     env: node
+    plan: free
     buildCommand: npm install
     startCommand: npm run web
     envVars:

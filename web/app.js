@@ -42,6 +42,14 @@ function syncBackgroundScroll() {
 window.addEventListener("scroll", syncBackgroundScroll, { passive: true });
 syncBackgroundScroll();
 
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js").catch(() => {
+      // The app still works without offline shell caching.
+    });
+  });
+}
+
 function normalizeConnectLinks() {
   youtubeConnect.href = `${LOCAL_APP_ORIGIN}/auth/youtube/start`;
   instagramConnect.href = `${LOCAL_APP_ORIGIN}/auth/instagram/start`;

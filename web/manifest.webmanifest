@@ -1,0 +1,31 @@
+{
+  "name": "Shorts Crossposter Studio",
+  "short_name": "Shorts Studio",
+  "description": "쇼츠 영상을 분석하고 YouTube, Instagram, TikTok 업로드를 한 화면에서 준비하는 크리에이터용 웹앱입니다.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f7f0ff",
+  "theme_color": "#7c3aed",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/assets/bg-youtube-3d.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/bg-instagram-3d.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/bg-tiktok-3d.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

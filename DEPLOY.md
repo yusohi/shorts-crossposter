@@ -1,12 +1,14 @@
 # Shorts Crossposter Studio 배포 가이드
 
-이 앱은 단순 HTML 사이트가 아니라 OAuth 로그인, 영상 분석, 업로드 API를 처리하는 Node 서버가 필요합니다. 그래서 GitHub Pages 단독 배포보다 Render 같은 Node 웹서비스 배포가 맞습니다.
+이 앱은 단순 HTML 사이트가 아니라 OAuth 로그인, 영상 분석, 업로드 API를 처리하는 Node 서버가 필요합니다. 그래서 GitHub Pages 단독 배포보다 Render 같은 Node 웹서비스 배포가 맞습니다. 무료로 시작하려면 Render Free Web Service를 추천합니다.
+
+Render 무료 웹서비스는 공개 `onrender.com` 주소를 제공하고, Node 앱을 실행할 수 있습니다. 단, 15분 정도 사용하지 않으면 잠들 수 있고 다음 접속 때 다시 켜지는 시간이 걸릴 수 있습니다.
 
 ## 1. GitHub에 올리기
 
 `.env`, `tokens/`, `uploads/`는 `.gitignore`에 넣어 두었습니다. 비밀키와 기존 로그인 토큰, 업로드 영상은 GitHub에 올리지 마세요.
 
-## 2. Render Web Service 만들기
+## 2. 무료 Render Web Service 만들기
 
 1. Render에서 `New` -> `Web Service`를 선택합니다.
 2. 이 프로젝트가 올라간 GitHub 저장소를 연결합니다.
@@ -14,9 +16,12 @@
    - Build Command: `npm install`
    - Start Command: `npm run web`
    - Instance Type: 처음 테스트는 Free로 시작해도 됩니다.
-4. 배포가 끝나면 `https://서비스이름.onrender.com` 주소가 생깁니다.
+4. Instance Type은 `Free`를 선택합니다.
+5. 배포가 끝나면 `https://서비스이름.onrender.com` 주소가 생깁니다. 이 주소가 실제 모바일에서도 열리는 무료 사이트 주소입니다.
 
 Render 무료 웹서비스는 일정 시간 사용하지 않으면 잠들고, 다음 접속 때 다시 켜지는 데 시간이 걸릴 수 있습니다. 무료 서비스의 로컬 파일은 재시작/재배포 때 사라질 수 있으므로, 배포 후 각 플랫폼 연결은 다시 진행하는 것을 권장합니다.
+
+핸드폰에서는 Render 주소를 Safari/Chrome으로 열고, 공유 버튼에서 홈 화면에 추가하면 앱처럼 실행할 수 있습니다.
 
 ## 3. Render Environment Variables
 
