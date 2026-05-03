@@ -8,6 +8,12 @@ Render 무료 웹서비스는 공개 `onrender.com` 주소를 제공하고, Node
 
 `.env`, `tokens/`, `uploads/`는 `.gitignore`에 넣어 두었습니다. 비밀키와 기존 로그인 토큰, 업로드 영상은 GitHub에 올리지 마세요.
 
+배포 전에 아래 명령으로 준비 상태를 확인할 수 있습니다.
+
+```bash
+npm run deploy:check
+```
+
 ## 2. 무료 Render Web Service 만들기
 
 1. Render에서 `New` -> `Web Service`를 선택합니다.
