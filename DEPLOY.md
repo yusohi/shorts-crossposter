@@ -65,3 +65,47 @@ PUBLIC_VIDEO_HOST_PROVIDER=tmpfiles
 4. TikTok만 체크해서 받은편지함 업로드 테스트
 5. Instagram만 체크해서 업로드 테스트
 6. 세 플랫폼 동시 체크 후 결과 메시지 확인
+
+## 6. `shorts.wootso.app` 같은 고정 주소로 쓰기
+
+고정 주소를 쓰는 방법은 두 가지입니다.
+
+### 추천: Render + 커스텀 도메인
+
+맥북을 꺼도 사이트가 열려야 한다면 이 방식이 맞습니다.
+
+1. Render에 Web Service를 먼저 배포합니다.
+2. Render 서비스의 `Settings` -> `Custom Domains`에서 원하는 주소를 추가합니다.
+   - 예: `shorts.wootso.app`
+3. Render가 안내하는 DNS 값을 도메인 DNS에 추가합니다.
+   - 보통 `shorts`라는 CNAME을 Render 주소로 연결합니다.
+4. Render에서 `Verify`를 누릅니다.
+5. 검증이 끝나면 HTTPS 인증서가 자동으로 붙습니다.
+6. Render Environment와 각 개발자 콘솔의 OAuth URL을 아래처럼 바꿉니다.
+
+```bash
+YOUTUBE_REDIRECT_URI=https://shorts.wootso.app/auth/youtube/callback
+INSTAGRAM_REDIRECT_URI=https://shorts.wootso.app/auth/instagram/callback
+TIKTOK_REDIRECT_URI=https://shorts.wootso.app/auth/tiktok/callback
+```
+
+각 개발자 콘솔에도 같은 주소를 추가합니다.
+
+```text
+https://shorts.wootso.app/auth/youtube/callback
+https://shorts.wootso.app/auth/instagram/callback
+https://shorts.wootso.app/auth/tiktok/callback
+```
+
+### 임시/개인용: Cloudflare Tunnel + 커스텀 도메인
+
+돈을 최대한 쓰지 않고, 맥북을 켜둔 상태에서만 쓰고 싶다면 이 방식도 가능합니다.
+
+1. `wootso.app` 도메인을 Cloudflare DNS에 연결합니다.
+2. Cloudflare Tunnel에서 Public Hostname을 추가합니다.
+   - Hostname: `shorts.wootso.app`
+   - Service: `http://localhost:4173`
+3. 맥북에서 앱 서버와 tunnel을 계속 켜둡니다.
+4. OAuth URL도 `https://shorts.wootso.app/...` 기준으로 바꿉니다.
+
+이 방식은 맥북을 끄면 사이트도 같이 꺼집니다.
