@@ -1,4 +1,4 @@
-const CACHE_NAME = "shorts-crossposter-shell-v2";
+const CACHE_NAME = "shorts-crossposter-shell-v3";
 const SHELL_ASSETS = [
   "/",
   "/index.html",

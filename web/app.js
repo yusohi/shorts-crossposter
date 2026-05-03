@@ -19,6 +19,7 @@ const instagramStatus = document.querySelector("#instagramStatus");
 const tiktokConnect = document.querySelector("#tiktokConnect");
 const tiktokStatus = document.querySelector("#tiktokStatus");
 const publishStatus = document.querySelector("#publishStatus");
+const publishSubmitButton = form.querySelector('button[type="submit"]');
 const analysisProgressLabel = document.querySelector("#analysisProgressLabel");
 const analysisProgressValue = document.querySelector("#analysisProgressValue");
 const analysisProgressBar = document.querySelector("#analysisProgressBar");
@@ -33,6 +34,12 @@ let previousTitles = [];
 let activeProgressTimer = null;
 
 const APP_ORIGIN = window.location.origin;
+const PUBLISH_TIMEOUT_MS = 8 * 60 * 1000;
+const PLATFORM_LABELS = {
+  youtube: "YouTube",
+  instagram: "Instagram",
+  tiktok: "TikTok"
+};
 
 function syncBackgroundScroll() {
   if (!backgroundScene) return;
@@ -64,13 +71,7 @@ function getPlatforms() {
 }
 
 function formatPlatformList(platforms) {
-  const labels = {
-    youtube: "YouTube",
-    instagram: "Instagram",
-    tiktok: "TikTok"
-  };
-
-  return platforms.map((platform) => labels[platform] ?? platform).join(", ");
+  return platforms.map((platform) => PLATFORM_LABELS[platform] ?? platform).join(", ");
 }
 
 async function refreshYouTubeStatus() {
@@ -250,6 +251,112 @@ function stopSoftProgress() {
     window.clearInterval(activeProgressTimer);
     activeProgressTimer = null;
   }
+}
+
+async function fetchJsonWithTimeout(url, options, timeoutMs) {
+  const controller = new AbortController();
+  const timer = window.setTimeout(() => controller.abort(), timeoutMs);
+
+  try {
+    const response = await fetch(url, {
+      ...options,
+      signal: controller.signal
+    });
+    const text = await response.text();
+    let payload;
+    try {
+      payload = JSON.parse(text);
+    } catch {
+      payload = {
+        ok: false,
+        errors: [text || `서버 응답을 읽지 못했습니다. HTTP ${response.status}`]
+      };
+    }
+
+    if (!response.ok && payload.ok !== false) {
+      return {
+        ok: false,
+        errors: [`요청이 실패했습니다. HTTP ${response.status}`],
+        payload
+      };
+    }
+
+    return payload;
+  } finally {
+    window.clearTimeout(timer);
+  }
+}
+
+function uploadWaitMessage(platforms) {
+  if (platforms.includes("instagram")) {
+    return "Instagram Reels는 Meta에서 영상 처리를 끝낼 때까지 2-5분 정도 걸릴 수 있습니다. 88%는 서버 응답 대기 단계예요.";
+  }
+
+  if (platforms.includes("youtube") && platforms.includes("tiktok")) {
+    return "YouTube와 TikTok을 차례로 업로드하는 중입니다. 영상 용량이 크면 몇 분 걸릴 수 있어요.";
+  }
+
+  return "플랫폼 서버에 영상을 보내는 중입니다. 영상 용량이 크면 잠시 88%에서 대기할 수 있어요.";
+}
+
+function createPlatformStates(platforms) {
+  return platforms.map((platform) => ({
+    platform,
+    status: "queued",
+    message: "대기 중"
+  }));
+}
+
+function platformStatusText(state) {
+  if (state.status === "running") return "처리 중";
+  if (state.status === "published") return "게시 완료";
+  if (state.status === "uploaded") return "업로드 완료";
+  if (state.status === "dry-run") return "검증 완료";
+  if (state.status === "blocked") return "차단됨";
+  if (state.status === "failed") return "실패";
+  return "대기 중";
+}
+
+function platformRunningMessage(platform, dryRun) {
+  if (dryRun) return `${PLATFORM_LABELS[platform] ?? platform} 설정 확인 중...`;
+  if (platform === "instagram") return "Instagram 처리 중...";
+  if (platform === "tiktok") return "TikTok 업로드 처리 중...";
+  return "YouTube 업로드 처리 중...";
+}
+
+function platformDoneMessage(result, dryRun) {
+  if (dryRun) return "설정 확인 완료";
+  return cleanResultMessage(result);
+}
+
+function renderPlatformProgress(states, type = "running") {
+  const items = states.map((state) => {
+    const label = PLATFORM_LABELS[state.platform] ?? state.platform;
+    const safeMessage = escapeHtml(state.message || platformStatusText(state));
+    return `
+      <li class="platform-progress-item ${escapeHtml(state.status)}">
+        <span class="platform-progress-main">
+          <strong>${escapeHtml(label)}</strong>
+          <span>${safeMessage}</span>
+        </span>
+        <span class="platform-progress-pill">${escapeHtml(platformStatusText(state))}</span>
+      </li>
+    `;
+  }).join("");
+
+  setPublishStatusHtml(`<ul class="platform-progress-list">${items}</ul>`, type);
+}
+
+function platformProgressPercent(states) {
+  if (!states.length) return 0;
+  const finishedWeight = states.reduce((total, state) => {
+    if (["published", "uploaded", "dry-run"].includes(state.status)) return total + 1;
+    if (["failed", "blocked"].includes(state.status)) return total + 1;
+    if (state.status === "running") return total + 0.5;
+    return total;
+  }, 0);
+
+  return Math.max(8, Math.min(100, Math.round((finishedWeight / states.length) * 100)));
 }
 
 function getVideoMetadata(file) {
@@ -637,30 +744,81 @@ form.addEventListener("submit", async (event) => {
   event.preventDefault();
   const dryRun = document.querySelector("#dryRun").checked;
   const platforms = Object.entries(getPlatforms()).filter(([, enabled]) => enabled).map(([platform]) => platform);
-  const platformLabel = formatPlatformList(platforms);
-  setPublishStatus(
-    dryRun
-      ? "Dry run 실행 중입니다. 실제 업로드는 하지 않습니다..."
-      : `${platformLabel} 업로드를 시작했습니다. 창을 닫지 마세요...`,
-    "running"
-  );
+
+  if (!platforms.length) {
+    setPublishStatus("업로드할 플랫폼을 하나 이상 선택해 주세요.", "error");
+    setProgress("publish", 0, "플랫폼 선택 필요");
+    return;
+  }
+
+  const manifest = buildManifest();
+  const states = createPlatformStates(platforms);
+  const results = [];
   setProgress("publish", 8, "게시 설정 확인 중");
   output.textContent = "실행 중...";
+  renderPlatformProgress(states, "running");
+  publishSubmitButton.disabled = true;
 
-  startSoftProgress("publish", dryRun ? 20 : 14, dryRun ? 80 : 88, dryRun ? "Dry run 검증 중" : `${platformLabel || "선택한 플랫폼"} 업로드 처리 중`);
-  const response = await fetch("/api/publish", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      dryRun,
-      manifest: buildManifest()
-    })
-  });
+  try {
+    for (const [index, platform] of platforms.entries()) {
+      const state = states[index];
+      state.status = "running";
+      state.message = platformRunningMessage(platform, dryRun);
+      renderPlatformProgress(states, "running");
 
-  const payload = await response.json();
-  stopSoftProgress();
-  output.textContent = JSON.stringify(payload, null, 2);
-  updatePublishStatusFromResults(payload, dryRun);
+      const start = Math.max(8, Math.round((index / platforms.length) * 100));
+      const end = Math.min(94, Math.round(((index + 0.82) / platforms.length) * 100));
+      startSoftProgress("publish", start, end, state.message);
+
+      try {
+        const payload = await fetchJsonWithTimeout("/api/publish", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            dryRun,
+            platform,
+            manifest
+          })
+        }, PUBLISH_TIMEOUT_MS);
+
+        const result = payload.results?.[0] ?? {
+          platform,
+          status: "failed",
+          message: payload.errors?.[0] ?? "결과를 받지 못했습니다."
+        };
+        results.push(result);
+        state.status = result.status;
+        state.message = platformDoneMessage(result, dryRun);
+      } catch (error) {
+        const timedOut = error.name === "AbortError";
+        const result = {
+          platform,
+          status: "failed",
+          message: timedOut
+            ? "8분 이상 응답이 없어 중단했습니다. 영상 처리 상태를 확인한 뒤 다시 시도해 주세요."
+            : error.message
+        };
+        results.push(result);
+        state.status = "failed";
+        state.message = result.message;
+      } finally {
+        stopSoftProgress();
+      }
+
+      const hasFailed = results.some((result) => ["failed", "blocked"].includes(result.status));
+      setProgress("publish", platformProgressPercent(states), `${PLATFORM_LABELS[platform] ?? platform} 처리 완료`);
+      renderPlatformProgress(states, hasFailed ? "error" : "running");
+    }
+
+    const payload = {
+      ok: !results.some((result) => ["failed", "blocked"].includes(result.status)),
+      results
+    };
+    output.textContent = JSON.stringify(payload, null, 2);
+    updatePublishStatusFromResults(payload, dryRun);
+  } finally {
+    publishSubmitButton.disabled = false;
+  }
 });
 
 function updatePublishStatusFromResults(payload, dryRun) {
