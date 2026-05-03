@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#7c3aed">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Shorts Studio">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="description" content="쇼츠 영상을 분석하고 YouTube, Instagram, TikTok 업로드를 한 화면에서 준비하는 크리에이터용 웹앱입니다.">
+    <title>Shorts Crossposter Studio</title>
+    <link rel="manifest" href="./manifest.webmanifest">
+    <link rel="apple-touch-icon" href="./assets/bg-youtube-3d.png">
+    <link rel="stylesheet" href="./styles.css">
+  </head>
+  <body>
+    <div class="background-scene" aria-hidden="true">
+      <span class="platform-tile youtube-tile tile-a"><img src="./assets/bg-youtube-3d.png" alt=""></span>
+      <span class="platform-tile instagram-tile tile-b"><img src="./assets/bg-instagram-3d.png" alt=""></span>
+      <span class="platform-tile tiktok-tile tile-c"><img src="./assets/bg-tiktok-3d.png" alt=""></span>
+      <span class="platform-tile instagram-tile tile-d"><img src="./assets/bg-instagram-3d.png" alt=""></span>
+      <span class="platform-tile youtube-tile tile-e"><img src="./assets/bg-youtube-3d.png" alt=""></span>
+      <span class="platform-tile tiktok-tile tile-f"><img src="./assets/bg-tiktok-3d.png" alt=""></span>
+      <span class="platform-tile youtube-tile tile-g"><img src="./assets/bg-youtube-3d.png" alt=""></span>
+      <span class="platform-tile instagram-tile tile-h"><img src="./assets/bg-instagram-3d.png" alt=""></span>
+      <span class="platform-tile tiktok-tile tile-i"><img src="./assets/bg-tiktok-3d.png" alt=""></span>
+      <span class="platform-tile youtube-tile tile-j"><img src="./assets/bg-youtube-3d.png" alt=""></span>
+      <span class="platform-tile instagram-tile tile-k"><img src="./assets/bg-instagram-3d.png" alt=""></span>
+      <span class="platform-tile tiktok-tile tile-l"><img src="./assets/bg-tiktok-3d.png" alt=""></span>
+      <span class="platform-tile instagram-tile tile-m"><img src="./assets/bg-instagram-3d.png" alt=""></span>
+      <span class="platform-tile youtube-tile tile-n"><img src="./assets/bg-youtube-3d.png" alt=""></span>
+      <span class="platform-tile tiktok-tile tile-o"><img src="./assets/bg-tiktok-3d.png" alt=""></span>
+    </div>
+    <main class="app">
+      <section class="workspace">
+        <header class="topbar">
+          <div class="brand-block">
+            <p class="eyebrow">Creator Upload Desk</p>
+            <h1>Shorts Crossposter Studio</h1>
+            <p class="subtitle">쇼츠 한 편을 YouTube, Instagram, TikTok에 맞춰 분석하고 업로드합니다.</p>
+          </div>
+          <div class="top-actions">
+            <span class="pill">Local only</span>
+            <a id="youtubeConnect" class="connect-button" href="/auth/youtube/start">YouTube 연결</a>
+            <a id="instagramConnect" class="connect-button" href="/auth/instagram/start">Instagram 연결</a>
+            <a id="tiktokConnect" class="connect-button tiktok-connect" href="/auth/tiktok/start">TikTok 연결</a>
+            <label class="switch">
+              <input id="dryRun" type="checkbox" checked>
+              <span>Dry run</span>
+            </label>
+          </div>
+        </header>
+
+        <form id="publishForm" class="form">
+          <div class="panel upload-panel">
+            <div class="panel-heading">
+              <span class="step">01</span>
+              <h2>영상 업로드</h2>
+            </div>
+            <div id="dropzone" class="dropzone" tabindex="0">
+              <input id="videoFile" type="file" accept="video/*">
+              <div>
+                <strong>영상 파일을 드래그 앤 드롭</strong>
+                <span>클릭해서 mp4, mov 파일을 선택할 수도 있습니다.</span>
+              </div>
+            </div>
+            <video id="preview" class="preview" controls hidden></video>
+            <p id="fileStatus" class="status">아직 선택된 영상이 없습니다.</p>
+            <label>
+              서버에 저장된 파일 경로
+              <input id="videoPath" value="./examples/sample-short.mp4" placeholder="./videos/short.mp4">
+            </label>
+            <label>
+              공개 영상 URL
+              <input id="publicUrl" value="https://example.com/sample-short.mp4" placeholder="https://.../short.mp4">
+            </label>
+            <button id="createPublicUrl" class="secondary-button" type="button">Instagram용 공개 URL 만들기</button>
+            <p id="publicUrlStatus" class="field-note">Instagram은 기본적으로 로컬 파일 직접 업로드 방식을 사용합니다. 공개 URL은 예비 방식입니다.</p>
+          </div>
+
+          <div class="panel editor-panel">
+            <div class="panel-heading">
+              <span class="step">02</span>
+              <h2>게시글 최적화</h2>
+            </div>
+            <label>
+              영상 내용 한 줄
+              <textarea id="contentBrief" rows="3" placeholder="예: 편의점 신상 라면을 먹어보고 맛과 가격을 비교한 영상"></textarea>
+            </label>
+            <div class="ai-card">
+              <div>
+                <strong>AI 콘텐츠 분석</strong>
+                <span>영상 상단 자막을 먼저 보고, 부족하면 음성과 장면으로 제목과 짧은 설명을 만듭니다.</span>
+              </div>
+              <div class="editor-actions">
+                <button id="aiAnalyzePost" class="secondary-button primary-secondary" type="button">음성/장면 분석</button>
+                <button id="regeneratePost" class="secondary-button" type="button">입력 내용으로 생성</button>
+              </div>
+            </div>
+            <p class="notice">AI 분석 시 영상 음성과 캡처 프레임이 OpenAI API로 전송됩니다.</p>
+            <div id="analysisStatus" class="analysis-status">
+              아직 AI 분석을 실행하지 않았습니다.
+            </div>
+            <div class="progress-card" aria-live="polite">
+              <div class="progress-head">
+                <span id="analysisProgressLabel">분석 대기 중</span>
+                <strong id="analysisProgressValue">0%</strong>
+              </div>
+              <div class="progress-track">
+                <div id="analysisProgressBar" class="progress-bar"></div>
+              </div>
+            </div>
+            <div class="field-with-action">
+              <label for="title">제목</label>
+              <div class="input-action-row">
+              <input id="title" value="" maxlength="100" placeholder="상단 자막 느낌을 살린 짧은 제목">
+                <button id="remixTitle" class="icon-button" type="button" title="제목 다른 버전">🎲</button>
+              </div>
+            </div>
+            <div class="field-with-action">
+              <label for="description">설명</label>
+              <div class="input-action-row align-start">
+                <textarea id="description" rows="4" placeholder="한두 문장으로 짧게 정리됩니다."></textarea>
+                <button id="remixDescription" class="icon-button" type="button" title="설명 다른 버전">🎲</button>
+              </div>
+            </div>
+            <div class="field-with-action tag-field">
+              <label for="hashtags">YouTube 태그</label>
+              <div class="input-action-row">
+                <input id="hashtags" value="" placeholder="예: 유소, 라면리뷰, 편의점신상, Shorts">
+                <button id="remixTags" class="icon-button" type="button" title="태그 다른 버전">🎲</button>
+              </div>
+            </div>
+            <p class="field-note">쉼표로 구분한 태그는 설명란 해시태그와 YouTube 고급 설정 태그에 함께 반영됩니다.</p>
+          </div>
+
+          <div class="panel compact publish-panel">
+            <div class="panel-heading">
+              <span class="step">03</span>
+              <h2>게시 설정</h2>
+            </div>
+            <div class="platforms">
+              <label><input type="checkbox" name="platform" value="youtube" checked><span>YouTube Shorts</span></label>
+              <label><input type="checkbox" name="platform" value="instagram"><span>Instagram Reels</span></label>
+              <label><input type="checkbox" name="platform" value="tiktok" checked><span>TikTok</span></label>
+            </div>
+            <div class="publish-row">
+              <label class="privacy-summary">
+                <span>공개 범위</span>
+                <select id="privacy">
+                  <option value="private">비공개</option>
+                  <option value="unlisted">일부 공개</option>
+                  <option value="public">공개</option>
+                  <option value="scheduled">예약 공개</option>
+                </select>
+              </label>
+              <button type="submit">업로드 실행</button>
+            </div>
+            <label id="scheduleField" class="privacy-summary schedule-field" hidden>
+              <span>YouTube 예약 시간</span>
+              <input id="publishAt" type="datetime-local">
+            </label>
+            <p class="field-note">예약 공개는 현재 YouTube에만 적용됩니다. TikTok은 받은편지함 업로드, Instagram은 로컬 파일 직접 업로드로 처리합니다.</p>
+            <div id="publishStatus" class="publish-status">
+              아직 업로드를 실행하지 않았습니다.
+            </div>
+            <div class="progress-card" aria-live="polite">
+              <div class="progress-head">
+                <span id="publishProgressLabel">업로드 대기 중</span>
+                <strong id="publishProgressValue">0%</strong>
+              </div>
+              <div class="progress-track">
+                <div id="publishProgressBar" class="progress-bar"></div>
+              </div>
+            </div>
+          </div>
+        </form>
+      </section>
+
+      <details class="results">
+        <summary>
+          <span>
+            <span class="eyebrow">Run Monitor</span>
+            <strong>실행 기록</strong>
+          </span>
+          <span class="monitor-chip">필요할 때 열기</span>
+        </summary>
+        <div class="monitor-body">
+          <div class="checklist">
+            <span>Dry run으로 먼저 확인</span>
+            <span id="youtubeStatus">YouTube 연결 상태 확인 중</span>
+            <span id="instagramStatus">Instagram 설정 상태 확인 중</span>
+            <span id="tiktokStatus">TikTok 연결 상태 확인 중</span>
+            <span>OAuth 연결 전 토큰 입력 금지</span>
+            <span>실제 업로드 전 mp4 파일 확인</span>
+          </div>
+          <pre id="output">아직 실행 전입니다.</pre>
+        </div>
+      </details>
+    </main>
+    <script src="./app.js"></script>
+  </body>
+</html>

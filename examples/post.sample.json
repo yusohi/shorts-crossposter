@@ -1,0 +1,17 @@
+{
+  "video": {
+    "path": "./examples/sample-short.mp4",
+    "publicUrl": "https://example.com/sample-short.mp4"
+  },
+  "post": {
+    "title": "My first cross-posted Short",
+    "description": "Uploaded from my local crossposter.",
+    "hashtags": ["shorts", "reels", "tiktok"],
+    "privacy": "private"
+  },
+  "platforms": {
+    "youtube": true,
+    "instagram": true,
+    "tiktok": true
+  }
+}
