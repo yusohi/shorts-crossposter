@@ -1874,6 +1874,51 @@ select {
   font-size: 16px;
 }
 
+.dropzone.is-uploading {
+  background:
+    linear-gradient(135deg, rgba(127, 86, 217, 0.30), rgba(255, 79, 134, 0.12)),
+    rgba(27, 24, 39, 0.92);
+  border-color: rgba(182, 146, 246, 0.72);
+}
+
+.dropzone.is-uploading::before {
+  content: "...";
+}
+
+.dropzone.is-attached {
+  background:
+    linear-gradient(135deg, rgba(200, 241, 105, 0.18), rgba(127, 86, 217, 0.18)),
+    rgba(21, 20, 30, 0.86);
+  border-color: rgba(200, 241, 105, 0.68);
+}
+
+.dropzone.is-attached::before {
+  background: linear-gradient(135deg, #dfff7b, #9e77ed);
+  color: #17111f;
+  content: "완료";
+  font-size: 12px;
+}
+
+.dropzone.is-attached strong {
+  color: #f5ffe7;
+}
+
+.dropzone.is-error {
+  background:
+    linear-gradient(135deg, rgba(255, 79, 134, 0.20), rgba(127, 86, 217, 0.14)),
+    rgba(27, 24, 39, 0.92);
+  border-color: rgba(255, 112, 149, 0.68);
+}
+
+.dropzone.is-error::before {
+  background: linear-gradient(135deg, #ff4f86, #b42318);
+  content: "!";
+}
+
+.hidden-field {
+  display: none;
+}
+
 .ai-card,
 .tag-field,
 .privacy-summary,

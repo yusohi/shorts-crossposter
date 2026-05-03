@@ -27,23 +27,35 @@ export function getPublicVideoHostStatus() {
 
 export async function createPublicVideoUrl(videoPath) {
   if (!videoPath) throw new Error("공개 URL을 만들 영상 경로가 없습니다.");
-  if (process.env.PUBLIC_VIDEO_HOST_PROVIDER === "tmpfiles") return createTmpFilesVideoUrl(videoPath);
-  if (process.env.PUBLIC_TUNNEL_BASE_URL) return createTunnelVideoUrl(videoPath);
+  try {
+    if (process.env.PUBLIC_VIDEO_HOST_PROVIDER === "tmpfiles") return await createTmpFilesVideoUrl(videoPath);
+    if (process.env.PUBLIC_TUNNEL_BASE_URL) return await createTunnelVideoUrl(videoPath);
 
-  assertR2Configured();
+    assertR2Configured();
 
-  const file = await readFile(videoPath);
-  const info = await stat(videoPath);
-  if (!info.isFile()) throw new Error("영상 파일 경로가 올바르지 않습니다.");
+    const file = await readFile(videoPath);
+    const info = await stat(videoPath);
+    if (!info.isFile()) throw new Error("영상 파일 경로가 올바르지 않습니다.");
 
-  const extension = extname(videoPath).toLowerCase() || ".mp4";
-  const key = `shorts-crossposter/${new Date().toISOString().slice(0, 10)}/${randomUUID()}-${safeObjectName(basename(videoPath, extension))}${extension}`;
-  await uploadToR2({ key, file, contentType: contentTypeFor(extension) });
+    const extension = extname(videoPath).toLowerCase() || ".mp4";
+    const key = `shorts-crossposter/${new Date().toISOString().slice(0, 10)}/${randomUUID()}-${safeObjectName(basename(videoPath, extension))}${extension}`;
+    await uploadToR2({ key, file, contentType: contentTypeFor(extension) });
 
-  return {
-    publicUrl: `${trimTrailingSlash(process.env.R2_PUBLIC_BASE_URL)}/${encodeObjectKey(key)}`,
-    key
-  };
+    return {
+      publicUrl: `${trimTrailingSlash(process.env.R2_PUBLIC_BASE_URL)}/${encodeObjectKey(key)}`,
+      key
+    };
+  } catch (error) {
+    throw new Error(toPublicVideoErrorMessage(error));
+  }
+}
+
+function toPublicVideoErrorMessage(error) {
+  const message = error instanceof Error ? error.message : String(error);
+  if (error?.code === "ENOENT" || message.includes("ENOENT") || message.includes("no such file")) {
+    return "서버 임시 저장소에서 영상 파일을 찾지 못했습니다. Render가 재시작됐거나 오래된 파일 경로입니다. 영상을 다시 첨부한 뒤 공개 URL을 만들어 주세요.";
+  }
+  return message;
 }
 
 async function createTmpFilesVideoUrl(videoPath) {

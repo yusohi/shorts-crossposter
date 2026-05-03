@@ -161,6 +161,24 @@ async function refreshInstagramStatus() {
   instagramStatus.title = `Redirect URI: ${status.redirectUri}`;
 }
 
+function setDropzoneState(state, title, detail) {
+  dropzone.classList.remove("is-uploading", "is-attached", "is-error");
+  if (state) dropzone.classList.add(state);
+
+  const titleNode = dropzone.querySelector("[data-drop-title]");
+  const detailNode = dropzone.querySelector("[data-drop-detail]");
+  if (titleNode) titleNode.textContent = title;
+  if (detailNode) detailNode.textContent = detail;
+}
+
+function friendlyPublicUrlError(message = "") {
+  const text = String(message);
+  if (text.includes("ENOENT") || text.includes("no such file") || text.includes("/uploads/")) {
+    return "서버 임시 저장소에서 영상을 찾지 못했습니다. 영상을 다시 첨부한 뒤 Instagram용 공개 URL을 만들어 주세요.";
+  }
+  return text || "공개 URL 생성에 실패했습니다.";
+}
+
 function buildManifest() {
   const title = document.querySelector("#title").value.trim();
   const description = document.querySelector("#description").value.trim();
@@ -377,6 +395,7 @@ function getVideoMetadata(file) {
 
 async function analyzeFile(file) {
   fileStatus.textContent = `${file.name} 분석 중...`;
+  setDropzoneState("is-uploading", "영상 저장 중...", `${file.name} 파일을 서버에 보내고 있습니다.`);
   output.textContent = "영상 파일을 저장하고 게시글 초안을 만드는 중...";
   setProgress("analysis", 5, "영상 메타데이터 읽는 중");
 
@@ -396,6 +415,7 @@ async function analyzeFile(file) {
   if (!payload.ok) {
     output.textContent = JSON.stringify(payload, null, 2);
     fileStatus.textContent = "영상 분석에 실패했습니다.";
+    setDropzoneState("is-error", "영상 저장 실패", "다시 드래그 앤 드롭해 주세요.");
     setAnalysisStatus("영상 저장 중 문제가 생겼습니다. 결과 로그를 확인해 주세요.", "error");
     setProgress("analysis", 0, "영상 저장 실패");
     return;
@@ -415,6 +435,7 @@ async function analyzeFile(file) {
   };
 
   fileStatus.textContent = `${payload.video.fileName} 저장 완료`;
+  setDropzoneState("is-attached", "영상 첨부 완료", `${payload.video.fileName} 저장 완료`);
   setAnalysisStatus("영상은 저장됐습니다. 정확한 제목은 AI 음성/장면 분석을 실행하면 생성됩니다.");
   setProgress("analysis", 50, "영상 저장 완료");
   output.textContent = JSON.stringify(
@@ -447,7 +468,7 @@ async function createInstagramPublicUrl() {
     });
     const payload = await response.json();
     if (!payload.ok) {
-      publicUrlStatus.textContent = payload.errors?.[0] ?? "공개 URL 생성에 실패했습니다.";
+      publicUrlStatus.textContent = friendlyPublicUrlError(payload.errors?.[0]);
       setProgress("publish", 0, "공개 URL 생성 실패");
       return;
     }
@@ -456,7 +477,7 @@ async function createInstagramPublicUrl() {
     publicUrlStatus.textContent = "Instagram용 공개 URL이 준비됐습니다.";
     setProgress("publish", 100, "공개 URL 생성 완료");
   } catch (error) {
-    publicUrlStatus.textContent = `공개 URL 생성에 실패했습니다: ${error.message}`;
+    publicUrlStatus.textContent = friendlyPublicUrlError(error.message);
     setProgress("publish", 0, "공개 URL 생성 실패");
   } finally {
     createPublicUrl.disabled = false;
@@ -704,6 +725,7 @@ function handleFiles(files) {
   if (!file) return;
   if (!file.type.startsWith("video/")) {
     fileStatus.textContent = "영상 파일만 선택할 수 있습니다.";
+    setDropzoneState("is-error", "영상 파일만 선택 가능", "mp4 또는 mov 파일로 다시 선택해 주세요.");
     return;
   }
   analyzeFile(file);
@@ -742,7 +764,7 @@ refreshTikTokStatus();
 
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
-  const dryRun = document.querySelector("#dryRun").checked;
+  const dryRun = Boolean(document.querySelector("#dryRun")?.checked);
   const platforms = Object.entries(getPlatforms()).filter(([, enabled]) => enabled).map(([platform]) => platform);
 
   if (!platforms.length) {
