@@ -41,13 +41,59 @@ const PLATFORM_LABELS = {
   tiktok: "TikTok"
 };
 
+function randomBetween(min, max) {
+  return min + Math.random() * (max - min);
+}
+
 function syncBackgroundScroll() {
   if (!backgroundScene) return;
   backgroundScene.style.setProperty("--scroll-shift", `${Math.min(window.scrollY, 1800)}px`);
 }
 
+function randomizeBackgroundLogos() {
+  if (!backgroundScene) return;
+  const tiles = [...backgroundScene.querySelectorAll(".platform-tile")];
+  if (!tiles.length) return;
+
+  const pageHeight = Math.max(document.body.scrollHeight, window.innerHeight + 900);
+  const maxTop = Math.max(180, pageHeight - 170);
+  const gap = Math.max(128, maxTop / Math.max(tiles.length, 1));
+  const shuffled = [...tiles].sort(() => Math.random() - 0.5);
+  const columns = [
+    { side: "left", min: 2, max: 12 },
+    { side: "left", min: 10, max: 22 },
+    { side: "right", min: 2, max: 12 },
+    { side: "right", min: 10, max: 22 }
+  ];
+
+  shuffled.forEach((tile, index) => {
+    const column = columns[index % columns.length];
+    const top = Math.max(52, Math.min(maxTop, 74 + index * gap + randomBetween(-46, 46)));
+    const rotateY = (column.side === "left" ? -1 : 1) * randomBetween(10, 24);
+
+    tile.style.top = `${top.toFixed(0)}px`;
+    tile.style.left = column.side === "left" ? `${randomBetween(column.min, column.max).toFixed(1)}vw` : "auto";
+    tile.style.right = column.side === "right" ? `${randomBetween(column.min, column.max).toFixed(1)}vw` : "auto";
+    tile.style.setProperty("--tile-scale", randomBetween(0.78, 1.12).toFixed(2));
+    tile.style.setProperty("--tile-rotate-x", `${randomBetween(8, 18).toFixed(1)}deg`);
+    tile.style.setProperty("--tile-rotate-y", `${rotateY.toFixed(1)}deg`);
+    tile.style.setProperty("--tile-rotate-z", `${randomBetween(-14, 14).toFixed(1)}deg`);
+    tile.style.setProperty("--drift", `-${randomBetween(0.035, 0.105).toFixed(3)}`);
+    tile.classList.add("is-randomized");
+  });
+}
+
+let backgroundLogoResizeTimer = null;
+function queueBackgroundLogoRandomize() {
+  clearTimeout(backgroundLogoResizeTimer);
+  backgroundLogoResizeTimer = setTimeout(randomizeBackgroundLogos, 160);
+}
+
 window.addEventListener("scroll", syncBackgroundScroll, { passive: true });
+window.addEventListener("resize", queueBackgroundLogoRandomize, { passive: true });
+window.addEventListener("load", randomizeBackgroundLogos);
 syncBackgroundScroll();
+randomizeBackgroundLogos();
 
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {

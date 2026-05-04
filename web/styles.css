@@ -1517,10 +1517,19 @@ body {
   height: clamp(118px, 10vw, 164px);
   opacity: 0.21;
   padding: 0;
-  translate: 0 calc(var(--scroll-shift) * var(--drift, -0.035));
-  transform: var(--tilt, perspective(900px) rotateX(12deg) rotateY(-14deg) rotateZ(-6deg));
-  transition: filter 180ms ease, opacity 180ms ease, translate 140ms linear;
+  transform:
+    translate3d(0, calc(var(--scroll-shift, 0px) * var(--drift, -0.035)), 0)
+    scale(var(--tile-scale, 1))
+    perspective(900px)
+    rotateX(var(--tile-rotate-x, 12deg))
+    rotateY(var(--tile-rotate-y, -14deg))
+    rotateZ(var(--tile-rotate-z, -6deg));
+  transition: filter 180ms ease, opacity 180ms ease, transform 180ms linear;
   width: clamp(118px, 10vw, 164px);
+}
+
+.platform-tile.is-randomized {
+  will-change: transform;
 }
 
 .platform-tile::before,
